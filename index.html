@@ -253,6 +253,11 @@
       box-shadow: 0 3px 10px rgba(22, 43, 77, 0.05);
     }
 
+    .portal-card.archived-card {
+      background: #fafbfd;
+      border-color: #cbd5e1;
+    }
+
     .portal-card:hover {
       transform: translateY(-3px);
       border-color: #93c5fd;
@@ -286,6 +291,30 @@
       color: var(--navy);
       line-height: 1.25;
       margin: 0;
+    }
+
+    .archived-pill {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .running-pill {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
     }
 
     .portal-card-purpose {
@@ -402,6 +431,11 @@
       margin-bottom: 14px;
       padding-bottom: 8px;
       border-bottom: 1.5px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .form-group {
@@ -500,6 +534,12 @@
       letter-spacing: 0.04em;
     }
 
+    .action-btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
     @media (max-width: 640px) {
       .inner-body { padding: 0 16px 28px 16px; }
       .portal-hero { padding: 24px 18px; }
@@ -532,10 +572,16 @@
         <div style="color:var(--text-muted); font-size:0.9rem;">Loading messages...</div>
       </div>
 
-      <!-- CREATED WEBSITES (LOGO + PURPOSE + SHARE SHORT URL) -->
-      <h2>🌐 Created Web Portals &amp; Applications</h2>
-      <div id="public-websites-grid" class="portals-grid">
-        <div style="color:var(--text-muted); font-size:0.9rem;">Loading web portals...</div>
+      <!-- RUNNING WEBSITES SECTION -->
+      <h2>🌐 Running Web Portals &amp; Applications</h2>
+      <div id="public-running-grid" class="portals-grid">
+        <div style="color:var(--text-muted); font-size:0.9rem;">Loading running web portals...</div>
+      </div>
+
+      <!-- ARCHIVED WEBSITES SECTION (PASSWORD PROTECTED) -->
+      <h2>🗄️ Archived Web Portals <span style="font-family:'Inter',sans-serif; font-size:0.8rem; font-weight:600; color:var(--amber);">🔒 Password Required to Open</span></h2>
+      <div id="public-archived-grid" class="portals-grid">
+        <div style="color:var(--text-muted); font-size:0.9rem;">Loading archived web portals...</div>
       </div>
 
       <!-- UNDER CONSTRUCTION SECTIONS -->
@@ -575,9 +621,12 @@
       </h2>
 
       <div class="admin-grid">
-        <!-- ADD MESSAGE CARD -->
-        <div class="panel-box">
-          <div class="step-header">1) Post a New Message / Notice</div>
+        <!-- ADD / EDIT MESSAGE CARD -->
+        <div class="panel-box" id="admin-msg-form-box">
+          <div class="step-header">
+            <span id="msg-form-heading">1) Post a New Message / Notice</span>
+            <button type="button" id="cancel-edit-msg-btn" class="btn btn-secondary" style="display:none; padding:4px 10px; font-size:12px;" onclick="resetMessageForm()">Cancel Edit</button>
+          </div>
           <div class="form-group">
             <label>Message Heading / Title:</label>
             <input type="text" id="admin-msg-title" placeholder="Enter message heading...">
@@ -586,12 +635,15 @@
             <label>Message Content:</label>
             <textarea id="admin-msg-body" rows="4" placeholder="Type the announcement or message to display on RJR666..."></textarea>
           </div>
-          <button class="btn btn-primary" style="width:100%;" onclick="addNewMessage()">Publish Message</button>
+          <button id="save-msg-btn" class="btn btn-primary" style="width:100%;" onclick="saveMessage()">Publish Message</button>
         </div>
 
-        <!-- ADD WEBSITE LINK CARD -->
-        <div class="panel-box">
-          <div class="step-header">2) Add a Created Website Portal</div>
+        <!-- ADD / EDIT WEBSITE LINK CARD -->
+        <div class="panel-box" id="admin-site-form-box">
+          <div class="step-header">
+            <span id="site-form-heading">2) Add a Created Website Portal</span>
+            <button type="button" id="cancel-edit-site-btn" class="btn btn-secondary" style="display:none; padding:4px 10px; font-size:12px;" onclick="resetWebsiteForm()">Cancel Edit</button>
+          </div>
           <div class="form-group">
             <label>Website Title:</label>
             <input type="text" id="admin-site-title" placeholder="e.g. Student Subject Allocation Portal">
@@ -604,8 +656,8 @@
             <label>Purpose of Website:</label>
             <textarea id="admin-site-purpose" rows="2" placeholder="Describe what this website does for visitors..."></textarea>
           </div>
-          <div style="display:flex; gap:12px;">
-            <div class="form-group" style="flex:1;">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="form-group" style="flex:1; min-width:130px;">
               <label>Website Logo Icon:</label>
               <select id="admin-site-logo">
                 <option value="🎓">🎓 Academic / Graduation</option>
@@ -618,7 +670,7 @@
                 <option value="⚙️">⚙️ Utility / Tool</option>
               </select>
             </div>
-            <div class="form-group" style="flex:1;">
+            <div class="form-group" style="flex:1; min-width:130px;">
               <label>Logo Badge Color:</label>
               <select id="admin-site-color">
                 <option value="#162b4d">Oxford Navy</option>
@@ -629,7 +681,14 @@
               </select>
             </div>
           </div>
-          <button class="btn btn-success" style="width:100%;" onclick="addNewWebsite()">+ Add Website to Portal</button>
+          <div class="form-group">
+            <label>Portal Status (Running vs Archived):</label>
+            <select id="admin-site-status">
+              <option value="running">Running Website (Public Access)</option>
+              <option value="archived">Archived Website (Password Protected)</option>
+            </select>
+          </div>
+          <button id="save-site-btn" class="btn btn-success" style="width:100%;" onclick="saveWebsite()">+ Add Website to Portal</button>
         </div>
       </div>
 
@@ -639,7 +698,7 @@
         <div class="table-wrapper">
           <table class="overview-table">
             <thead>
-              <tr><th>Title</th><th>Message</th><th>Posted On</th><th>Action</th></tr>
+              <tr><th>Title</th><th>Message</th><th>Posted On</th><th>Actions</th></tr>
             </thead>
             <tbody id="admin-messages-tbody">
               <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No messages yet.</td></tr>
@@ -654,10 +713,10 @@
         <div class="table-wrapper">
           <table class="overview-table">
             <thead>
-              <tr><th>Logo</th><th>Website Title</th><th>Purpose</th><th>Target URL</th><th>Action</th></tr>
+              <tr><th>Logo</th><th>Website Title</th><th>Status</th><th>Purpose</th><th>Target URL</th><th>Actions</th></tr>
             </thead>
             <tbody id="admin-websites-tbody">
-              <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No websites added yet.</td></tr>
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No websites added yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -772,19 +831,30 @@
   }
 
   let ADMIN_PASS_HASH = "";
+  let ARCHIVE_PASS_HASH = "";
   let isAdminAuthenticated = false;
+  let isArchiveUnlocked = false;
+
+  let editingMessageId = null;
+  let editingWebsiteId = null;
+
   let cachedMessages = {};
   let cachedWebsites = {};
   const shortUrlCache = {};
 
-  async function ensureAdminHash() {
-    if (ADMIN_PASS_HASH) return;
-    // Encoded character codes for Admin12345
-    const codes = [65,100,109,105,110,49,50,51,52,53];
-    const plain = codes.map(c => String.fromCharCode(c)).join('');
-    ADMIN_PASS_HASH = await sha256(plain);
+  async function ensureSecurityHashes() {
+    if (!ADMIN_PASS_HASH) {
+      // Encoded character codes for Admin12345
+      const adminCodes = [65,100,109,105,110,49,50,51,52,53];
+      ADMIN_PASS_HASH = await sha256(adminCodes.map(c => String.fromCharCode(c)).join(''));
+    }
+    if (!ARCHIVE_PASS_HASH) {
+      // Encoded character codes for CET_Civil@2026
+      const archiveCodes = [67,69,84,95,67,105,118,105,108,64,50,48,50,54];
+      ARCHIVE_PASS_HASH = await sha256(archiveCodes.map(c => String.fromCharCode(c)).join(''));
+    }
   }
-  ensureAdminHash();
+  ensureSecurityHashes();
 
   function escapeHtml(str) {
     return String(str || "")
@@ -808,7 +878,7 @@
     const pass = prompt("Enter Admin Password:");
     if (pass === null) return;
 
-    await ensureAdminHash();
+    await ensureSecurityHashes();
     const hashed = await sha256(pass.trim());
     if (hashed === ADMIN_PASS_HASH) {
       isAdminAuthenticated = true;
@@ -821,6 +891,8 @@
   }
 
   function exitAdminView() {
+    resetMessageForm();
+    resetWebsiteForm();
     showView('public-view');
   }
 
@@ -864,50 +936,95 @@
     });
   }
 
-  /* --- RENDER PUBLIC WEBSITES (LOGO + PURPOSE + SHARE SHORT LINK) --- */
-  function renderPublicWebsites() {
-    const grid = document.getElementById('public-websites-grid');
-    const entries = Object.entries(cachedWebsites);
+  /* --- RENDER PUBLIC WEBSITES (SEPARATE RUNNING & ARCHIVED SECTIONS) --- */
+  function buildWebsiteCardElement(id, site, isArchived) {
+    const logoIcon = site.logo || "🌐";
+    const badgeColor = site.color || "#162b4d";
+    const safeUrl = escapeHtml(site.url || "#");
+    const safeTitle = escapeHtml(site.title || "Web Portal");
+    const safePurpose = escapeHtml(site.purpose || "Interactive web application.");
 
-    if (entries.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1; padding:18px; background:var(--surface-tint); border:1px solid var(--border); border-radius:10px; color:var(--text-muted); font-size:0.9rem;">No web portals have been published yet.</div>`;
-      return;
-    }
+    const card = document.createElement('div');
+    card.className = isArchived ? 'portal-card archived-card' : 'portal-card';
+    card.style.borderTopColor = badgeColor;
 
-    entries.sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-    grid.innerHTML = '';
+    const actionButtonHtml = isArchived
+      ? `<button type="button" class="btn btn-warning" onclick="openArchivedWebsite('${id}')">🔒 Unlock &amp; Open ↗</button>`
+      : `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Portal ↗</a>`;
 
-    entries.forEach(([id, site]) => {
-      const logoIcon = site.logo || "🌐";
-      const badgeColor = site.color || "#162b4d";
-      const safeUrl = escapeHtml(site.url || "#");
-      const safeTitle = escapeHtml(site.title || "Web Portal");
-      const safePurpose = escapeHtml(site.purpose || "Interactive web application.");
-
-      const card = document.createElement('div');
-      card.className = 'portal-card';
-      card.style.borderTopColor = badgeColor;
-      card.innerHTML = `
-        <div>
-          <div class="portal-logo-wrap">
-            <div class="portal-logo-badge" style="background-color:${escapeHtml(badgeColor)};" title="${safeTitle}">
-              ${escapeHtml(logoIcon)}
-            </div>
-            <h3 class="portal-card-title">${safeTitle}</h3>
+    card.innerHTML = `
+      <div>
+        <div class="portal-logo-wrap">
+          <div class="portal-logo-badge" style="background-color:${escapeHtml(badgeColor)};" title="${safeTitle}">
+            ${escapeHtml(logoIcon)}
           </div>
-          <p class="portal-card-purpose">${safePurpose}</p>
+          <div>
+            <h3 class="portal-card-title">${safeTitle}</h3>
+            ${isArchived ? '<span class="archived-pill">Archived</span>' : '<span class="running-pill">Running</span>'}
+          </div>
         </div>
-        <div class="portal-card-actions">
-          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Portal ↗</a>
-          <button type="button" class="btn btn-success" onclick="openShareShortUrlModal('${id}')">🔗 Share Link</button>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
+        <p class="portal-card-purpose">${safePurpose}</p>
+      </div>
+      <div class="portal-card-actions">
+        ${actionButtonHtml}
+        <button type="button" class="btn btn-success" onclick="openShareShortUrlModal('${id}')">🔗 Share Link</button>
+      </div>
+    `;
+    return card;
   }
 
-  /* --- ADMIN ADD & DELETE FUNCTIONS --- */
-  function addNewMessage() {
+  function renderPublicWebsites() {
+    const runningGrid = document.getElementById('public-running-grid');
+    const archivedGrid = document.getElementById('public-archived-grid');
+    const entries = Object.entries(cachedWebsites);
+
+    entries.sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+
+    const runningEntries = entries.filter(([, site]) => site.archived !== true);
+    const archivedEntries = entries.filter(([, site]) => site.archived === true);
+
+    if (runningEntries.length === 0) {
+      runningGrid.innerHTML = `<div style="grid-column:1/-1; padding:18px; background:var(--surface-tint); border:1px solid var(--border); border-radius:10px; color:var(--text-muted); font-size:0.9rem;">No running web portals published yet.</div>`;
+    } else {
+      runningGrid.innerHTML = '';
+      runningEntries.forEach(([id, site]) => {
+        runningGrid.appendChild(buildWebsiteCardElement(id, site, false));
+      });
+    }
+
+    if (archivedEntries.length === 0) {
+      archivedGrid.innerHTML = `<div style="grid-column:1/-1; padding:18px; background:var(--surface-tint); border:1px solid var(--border); border-radius:10px; color:var(--text-muted); font-size:0.9rem;">No archived web portals at the moment.</div>`;
+    } else {
+      archivedGrid.innerHTML = '';
+      archivedEntries.forEach(([id, site]) => {
+        archivedGrid.appendChild(buildWebsiteCardElement(id, site, true));
+      });
+    }
+  }
+
+  /* --- PASSWORD-PROTECTED ARCHIVED WEBSITE ACCESS --- */
+  async function openArchivedWebsite(siteId) {
+    const site = cachedWebsites[siteId];
+    if (!site || !site.url) return;
+
+    if (!isArchiveUnlocked) {
+      const pass = prompt(`"${site.title}" is an Archived Portal.\nEnter Archive Access Password to open:`);
+      if (pass === null) return;
+
+      await ensureSecurityHashes();
+      const hashed = await sha256(pass.trim());
+      if (hashed !== ARCHIVE_PASS_HASH) {
+        alert("Incorrect Archive Password! Access Denied.");
+        return;
+      }
+      isArchiveUnlocked = true;
+    }
+
+    window.open(site.url, '_blank', 'noopener,noreferrer');
+  }
+
+  /* --- ADMIN ADD, EDIT & DELETE FUNCTIONS (MESSAGES) --- */
+  function saveMessage() {
     const title = document.getElementById('admin-msg-title').value.trim();
     const body = document.getElementById('admin-msg-body').value.trim();
 
@@ -916,24 +1033,64 @@
       return;
     }
 
-    db.ref('messages').push({
-      title: title || "Announcement",
-      body: body,
-      dateStr: new Date().toLocaleString(),
-      createdAt: Date.now()
-    }).then(() => {
-      document.getElementById('admin-msg-title').value = "";
-      document.getElementById('admin-msg-body').value = "";
-      alert("Message published to RJR666!");
-    }).catch(err => alert("Error publishing message: " + err.message));
+    if (editingMessageId) {
+      db.ref(`messages/${editingMessageId}`).update({
+        title: title || "Announcement",
+        body: body,
+        updatedAt: Date.now()
+      }).then(() => {
+        resetMessageForm();
+        alert("Message updated successfully!");
+      }).catch(err => alert("Error updating message: " + err.message));
+    } else {
+      db.ref('messages').push({
+        title: title || "Announcement",
+        body: body,
+        dateStr: new Date().toLocaleString(),
+        createdAt: Date.now()
+      }).then(() => {
+        resetMessageForm();
+        alert("Message published to RJR666!");
+      }).catch(err => alert("Error publishing message: " + err.message));
+    }
   }
 
-  function addNewWebsite() {
+  function startEditMessage(id) {
+    const msg = cachedMessages[id];
+    if (!msg) return;
+
+    editingMessageId = id;
+    document.getElementById('admin-msg-title').value = msg.title || "";
+    document.getElementById('admin-msg-body').value = msg.body || "";
+    document.getElementById('msg-form-heading').innerText = "1) Edit Published Message";
+    document.getElementById('save-msg-btn').innerText = "Update Message";
+    document.getElementById('cancel-edit-msg-btn').style.display = "inline-flex";
+    document.getElementById('admin-msg-form-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetMessageForm() {
+    editingMessageId = null;
+    document.getElementById('admin-msg-title').value = "";
+    document.getElementById('admin-msg-body').value = "";
+    document.getElementById('msg-form-heading').innerText = "1) Post a New Message / Notice";
+    document.getElementById('save-msg-btn').innerText = "Publish Message";
+    document.getElementById('cancel-edit-msg-btn').style.display = "none";
+  }
+
+  function deleteMessage(id) {
+    if (!confirm("Delete this message?")) return;
+    if (editingMessageId === id) resetMessageForm();
+    db.ref(`messages/${id}`).remove().catch(err => alert("Error: " + err.message));
+  }
+
+  /* --- ADMIN ADD, EDIT & DELETE FUNCTIONS (WEBSITES) --- */
+  function saveWebsite() {
     const title = document.getElementById('admin-site-title').value.trim();
     let url = document.getElementById('admin-site-url').value.trim();
     const purpose = document.getElementById('admin-site-purpose').value.trim();
     const logo = document.getElementById('admin-site-logo').value;
     const color = document.getElementById('admin-site-color').value;
+    const archived = document.getElementById('admin-site-status').value === "archived";
 
     if (!title || !url || !purpose) {
       alert("Please fill in the Website Title, URL, and Purpose of Website.");
@@ -944,28 +1101,70 @@
       url = "https://" + url;
     }
 
-    db.ref('websites').push({
-      title: title,
-      url: url,
-      purpose: purpose,
-      logo: logo,
-      color: color,
-      createdAt: Date.now()
-    }).then(() => {
-      document.getElementById('admin-site-title').value = "";
-      document.getElementById('admin-site-url').value = "";
-      document.getElementById('admin-site-purpose').value = "";
-      alert("Website portal added successfully!");
-    }).catch(err => alert("Error adding website: " + err.message));
+    if (editingWebsiteId) {
+      db.ref(`websites/${editingWebsiteId}`).update({
+        title: title,
+        url: url,
+        purpose: purpose,
+        logo: logo,
+        color: color,
+        archived: archived,
+        updatedAt: Date.now()
+      }).then(() => {
+        resetWebsiteForm();
+        alert("Website portal updated successfully!");
+      }).catch(err => alert("Error updating website: " + err.message));
+    } else {
+      db.ref('websites').push({
+        title: title,
+        url: url,
+        purpose: purpose,
+        logo: logo,
+        color: color,
+        archived: archived,
+        createdAt: Date.now()
+      }).then(() => {
+        resetWebsiteForm();
+        alert("Website portal added successfully!");
+      }).catch(err => alert("Error adding website: " + err.message));
+    }
   }
 
-  function deleteMessage(id) {
-    if (!confirm("Delete this message?")) return;
-    db.ref(`messages/${id}`).remove().catch(err => alert("Error: " + err.message));
+  function startEditWebsite(id) {
+    const site = cachedWebsites[id];
+    if (!site) return;
+
+    editingWebsiteId = id;
+    document.getElementById('admin-site-title').value = site.title || "";
+    document.getElementById('admin-site-url').value = site.url || "";
+    document.getElementById('admin-site-purpose').value = site.purpose || "";
+    document.getElementById('admin-site-logo').value = site.logo || "🌐";
+    document.getElementById('admin-site-color').value = site.color || "#162b4d";
+    document.getElementById('admin-site-status').value = site.archived === true ? "archived" : "running";
+
+    document.getElementById('site-form-heading').innerText = "2) Edit Website Portal";
+    document.getElementById('save-site-btn').innerText = "Update Website Portal";
+    document.getElementById('cancel-edit-site-btn').style.display = "inline-flex";
+    document.getElementById('admin-site-form-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetWebsiteForm() {
+    editingWebsiteId = null;
+    document.getElementById('admin-site-title').value = "";
+    document.getElementById('admin-site-url').value = "";
+    document.getElementById('admin-site-purpose').value = "";
+    document.getElementById('admin-site-logo').value = "🎓";
+    document.getElementById('admin-site-color').value = "#162b4d";
+    document.getElementById('admin-site-status').value = "running";
+
+    document.getElementById('site-form-heading').innerText = "2) Add a Created Website Portal";
+    document.getElementById('save-site-btn').innerText = "+ Add Website to Portal";
+    document.getElementById('cancel-edit-site-btn').style.display = "none";
   }
 
   function deleteWebsite(id) {
     if (!confirm("Remove this website portal from RJR666?")) return;
+    if (editingWebsiteId === id) resetWebsiteForm();
     db.ref(`websites/${id}`).remove().catch(err => alert("Error: " + err.message));
   }
 
@@ -979,9 +1178,14 @@
       msgTbody.innerHTML = msgEntries.map(([id, m]) => `
         <tr>
           <td><strong>${escapeHtml(m.title)}</strong></td>
-          <td style="max-width:340px; white-space:normal;">${escapeHtml(m.body)}</td>
+          <td style="max-width:320px; white-space:normal;">${escapeHtml(m.body)}</td>
           <td>${escapeHtml(m.dateStr || "-")}</td>
-          <td><button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteMessage('${id}')">Delete</button></td>
+          <td>
+            <div class="action-btn-group">
+              <button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="startEditMessage('${id}')">Edit</button>
+              <button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteMessage('${id}')">Delete</button>
+            </div>
+          </td>
         </tr>
       `).join('');
     }
@@ -989,16 +1193,22 @@
     const siteTbody = document.getElementById('admin-websites-tbody');
     const siteEntries = Object.entries(cachedWebsites);
     if (siteEntries.length === 0) {
-      siteTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No website portals published yet.</td></tr>';
+      siteTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No website portals published yet.</td></tr>';
     } else {
       siteEntries.sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
       siteTbody.innerHTML = siteEntries.map(([id, s]) => `
         <tr>
           <td style="font-size:20px;">${escapeHtml(s.logo || "🌐")}</td>
           <td><strong>${escapeHtml(s.title)}</strong></td>
-          <td style="max-width:260px; white-space:normal;">${escapeHtml(s.purpose)}</td>
-          <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.url)}</td>
-          <td><button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteWebsite('${id}')">Delete</button></td>
+          <td>${s.archived === true ? '<span class="archived-pill">Archived</span>' : '<span class="running-pill">Running</span>'}</td>
+          <td style="max-width:230px; white-space:normal;">${escapeHtml(s.purpose)}</td>
+          <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.url)}</td>
+          <td>
+            <div class="action-btn-group">
+              <button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="startEditWebsite('${id}')">Edit</button>
+              <button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteWebsite('${id}')">Delete</button>
+            </div>
+          </td>
         </tr>
       `).join('');
     }
@@ -1008,6 +1218,18 @@
   async function openShareShortUrlModal(siteId) {
     const site = cachedWebsites[siteId];
     if (!site || !site.url) return;
+
+    if (site.archived === true && !isArchiveUnlocked) {
+      const pass = prompt(`"${site.title}" is an Archived Portal.\nEnter Archive Access Password to share its link:`);
+      if (pass === null) return;
+      await ensureSecurityHashes();
+      const hashed = await sha256(pass.trim());
+      if (hashed !== ARCHIVE_PASS_HASH) {
+        alert("Incorrect Archive Password! Access Denied.");
+        return;
+      }
+      isArchiveUnlocked = true;
+    }
 
     const modal = document.getElementById('share-modal');
     const nameLabel = document.getElementById('share-modal-site-name');
