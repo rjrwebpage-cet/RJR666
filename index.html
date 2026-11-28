@@ -53,12 +53,14 @@
       width: 100%;
       max-width: 1040px;
       background: var(--card-bg);
-      padding: 0 0 40px 0;
+      padding: 0;
       border-radius: 14px;
       box-shadow: 0 10px 30px rgba(22, 43, 77, 0.10);
       border: 1px solid #c7d4e5;
       box-sizing: border-box;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Rich Navy & Cobalt Hero Header */
@@ -113,7 +115,8 @@
     }
 
     .inner-body {
-      padding: 0 32px;
+      padding: 0 32px 36px 32px;
+      flex: 1;
     }
 
     h2 {
@@ -308,7 +311,7 @@
     /* Under Construction Sections */
     .construction-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
       margin-top: 14px;
     }
@@ -317,8 +320,8 @@
       background: var(--surface-tint);
       border: 1.5px dashed #94a3b8;
       border-radius: 12px;
-      padding: 20px;
-      position: relative;
+      padding: 24px 20px;
+      text-align: center;
     }
 
     .construction-badge {
@@ -326,9 +329,9 @@
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 5px 12px;
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -346,6 +349,35 @@
       font-size: 0.84rem;
       color: var(--text-muted);
       margin: 0;
+    }
+
+    /* Footer */
+    .portal-footer {
+      background-color: var(--navy);
+      color: #e2e8f0;
+      text-align: center;
+      padding: 20px 24px;
+      border-top: 3px solid #f59e0b;
+      font-size: 0.88rem;
+    }
+
+    .portal-footer p {
+      margin: 4px 0;
+    }
+
+    .portal-footer strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .portal-footer a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .portal-footer a:hover {
+      text-decoration: underline;
     }
 
     /* Admin Forms & Panels */
@@ -469,7 +501,7 @@
     }
 
     @media (max-width: 640px) {
-      .inner-body { padding: 0 16px; }
+      .inner-body { padding: 0 16px 28px 16px; }
       .portal-hero { padding: 24px 18px; }
       .portal-hero h1 { font-size: 1.65rem; }
     }
@@ -507,30 +539,30 @@
       </div>
 
       <!-- UNDER CONSTRUCTION SECTIONS -->
-      <h2>🚧 Upcoming Modules &amp; Sections</h2>
+      <h2>🚧 Under Construction</h2>
       <div class="construction-grid">
         <div class="construction-card">
           <span class="construction-badge">🚧 Under Construction</span>
-          <h3>📐 Structural Engineering Tools</h3>
-          <p>Interactive calculators for reinforced concrete design, mix proportioning, and surveying reductions.</p>
+          <h3>Section 1</h3>
+          <p>Under Construction</p>
         </div>
 
         <div class="construction-card">
           <span class="construction-badge">🚧 Under Construction</span>
-          <h3>📚 Lecture Notes &amp; Question Banks</h3>
-          <p>Downloadable module-wise study materials, viva-voce question banks, and solved numericals.</p>
+          <h3>Section 2</h3>
+          <p>Under Construction</p>
         </div>
 
         <div class="construction-card">
           <span class="construction-badge">🚧 Under Construction</span>
-          <h3>🔬 Research &amp; Publications Archive</h3>
-          <p>Technical manuscripts, finite element modeling resources, and structural analysis documentation.</p>
+          <h3>Section 3</h3>
+          <p>Under Construction</p>
         </div>
 
         <div class="construction-card">
           <span class="construction-badge">🚧 Under Construction</span>
-          <h3>📊 Student Analytics Dashboard</h3>
-          <p>Unified performance tracking and cross-portal utility hub for academic workflows.</p>
+          <h3>Section 4</h3>
+          <p>Under Construction</p>
         </div>
       </div>
     </div>
@@ -548,7 +580,7 @@
           <div class="step-header">1) Post a New Message / Notice</div>
           <div class="form-group">
             <label>Message Heading / Title:</label>
-            <input type="text" id="admin-msg-title" placeholder="e.g. Important Update for S6 Students">
+            <input type="text" id="admin-msg-title" placeholder="Enter message heading...">
           </div>
           <div class="form-group">
             <label>Message Content:</label>
@@ -580,8 +612,8 @@
                 <option value="📝">📝 Exam / Assessment Portal</option>
                 <option value="📚">📚 Subject Allocation</option>
                 <option value="🪑">🪑 Seating Arrangement</option>
-                <option value="🏗️">🏗️ Civil / Structural Engg</option>
-                <option value="📊">📊 Marks / Data Sheet</option>
+                <option value="🏗️">🏗️ Engineering Portal</option>
+                <option value="📊">📊 Data / Records Portal</option>
                 <option value="🌐">🌐 Web Application</option>
                 <option value="⚙️">⚙️ Utility / Tool</option>
               </select>
@@ -632,6 +664,12 @@
       </div>
     </div>
   </div>
+
+  <!-- FOOTER -->
+  <footer class="portal-footer">
+    <p><strong>Webpages Created by RJR</strong></p>
+    <p>For any information contact: <a href="mailto:rjrwebpage@gmail.com">rjrwebpage@gmail.com</a></p>
+  </footer>
 </div>
 
 <!-- SHARE SHORTENED URL MODAL -->
@@ -763,6 +801,7 @@
 
   async function handleAdminNavClick() {
     if (isAdminAuthenticated) {
+      renderAdminTables();
       showView('admin-view');
       return;
     }
@@ -998,7 +1037,6 @@
       }
       throw new Error("Shortener service unavailable");
     } catch (e) {
-      // Fallback to direct URL if third-party shortener is blocked by network/adblocker
       input.value = site.url;
       feedback.innerText = "Direct link ready to copy.";
     }
